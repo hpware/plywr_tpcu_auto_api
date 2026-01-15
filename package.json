@@ -4,15 +4,19 @@
   "type": "module",
   "scripts": {
     "build": "bun run app/build.ts",
-    "dev": "bun run app/index.ts",
-    "start:dev": "bun run app/index.ts",
+    "dev": "bun run css:watch & bun run app/index.ts",
+    "css:build": "postcss ./app/frontend/style.css -o ./app/frontend/output.css",
+    "css:watch": "postcss ./app/frontend/style.css -o ./app/frontend/output.css --watch",
+    "start:dev": "bun run dev",
     "plywr:test": "playwright test",
     "plywr:testui": "playwright test --ui"
   },
   "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "@tailwindcss/cli": "^4.0.0",
     "@types/bun": "latest",
     "@types/react-dom": "^19.2.3",
-    "@playwright/test": "^1.57.0"
+    "postcss-cli": "^11.0.1"
   },
   "peerDependencies": {
     "typescript": "^5"
@@ -25,6 +29,7 @@
     "postcss": "^8.5.6",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
+    "sonner": "^2.0.7",
     "tailwindcss": "^4.1.18"
   }
 }

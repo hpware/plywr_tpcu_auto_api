@@ -2,6 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "@tanstack/react-router";
 import router from "./router";
+import { Toaster } from "sonner";
 
 // @ts-ignore
 const container = document.getElementById("root");
@@ -23,6 +24,9 @@ console.log(
 
 root.render(
   <React.StrictMode>
-    <RouterProvider router={router} />
+    <>
+      <RouterProvider router={router} />
+      <Toaster richColors />
+    </>
   </React.StrictMode>,
 );

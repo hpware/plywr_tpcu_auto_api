@@ -36,3 +36,6 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 # playwright
 playwright-report
 test-results
+
+# generated CSS
+app/frontend/output.css

@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-router";
 import App from "./src/index";
 import NotFound from "./src/notFound";
+import LoginApp from "./src/login";
 
 // Create a root route
 const rootRoute = createRootRoute({
@@ -19,8 +20,14 @@ const indexRoute = createRoute({
   component: App,
 });
 
+const loginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/login",
+  component: LoginApp,
+});
+
 // Create the route tree
-const routeTree = rootRoute.addChildren([indexRoute]);
+const routeTree = rootRoute.addChildren([indexRoute, loginRoute]);
 
 // Create and export the router
 const router = createRouter({

@@ -1,3 +1,21 @@
+// Build CSS first
+const cssProcess = Bun.spawn([
+  "bunx",
+  "postcss",
+  "./app/frontend/style.css",
+  "-o",
+  "./app/frontend/output.css",
+]);
+
+await cssProcess.exited;
+
+if (cssProcess.exitCode !== 0) {
+  console.error("CSS build failed");
+  process.exit(1);
+}
+
+console.log("CSS built successfully");
+
 // Build the frontend (HTML with bundled JS/CSS)
 const frontendBuild = await Bun.build({
   entrypoints: ["./app/frontend/index.html"],
