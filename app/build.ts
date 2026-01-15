@@ -22,6 +22,7 @@ const frontendBuild = await Bun.build({
   outdir: "./dist/frontend",
   minify: true,
   sourcemap: "none",
+  env: "PUBLIC_*",
 });
 
 if (!frontendBuild.success) {

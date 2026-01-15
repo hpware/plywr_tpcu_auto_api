@@ -3,10 +3,13 @@ import {
   createRootRoute,
   createRoute,
   Outlet,
+  redirect,
 } from "@tanstack/react-router";
-import App from "./src/index";
 import NotFound from "./src/notFound";
 import LoginApp from "./src/login";
+import IndexPage from "./src/index";
+
+const loginSession = null;
 
 // Create a root route
 const rootRoute = createRootRoute({
@@ -17,13 +20,27 @@ const rootRoute = createRootRoute({
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  component: App,
+  component: IndexPage,
+  loader: () => {
+    if (!loginSession) {
+      throw redirect({
+        to: "/login",
+      });
+    }
+  },
 });
 
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/login",
   component: LoginApp,
+  loader: () => {
+    if (loginSession) {
+      throw redirect({
+        to: "/",
+      });
+    }
+  },
 });
 
 // Create the route tree

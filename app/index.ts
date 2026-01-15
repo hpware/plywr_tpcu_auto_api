@@ -4,10 +4,22 @@ const isDev = process.env.NODE_ENV !== "production";
 const frontendPath = isDev
   ? "./app/frontend/index.html"
   : "./build/frontend/index.html";
+
 Bun.serve({
   port: 3005,
   routes: {
     // api routes.
+    "/api/checkLoginCreds": async (req) => {
+      let status = 500;
+      try {
+        return Response.json({});
+      } catch (e) {
+        return Response.json({
+          error: e.message,
+          status: status,
+        });
+      }
+    },
     "/api/getClassSchedule": async (req) => {
       let status = 500;
       try {

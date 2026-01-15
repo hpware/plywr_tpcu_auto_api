@@ -1,3 +1,19 @@
 body {
     font-family: "Roboto", sans-serif;
 }
+
+body {
+    @apply bg-amber-50;
+}
+
+button.cs {
+    @apply p-1 m-1 border rounded cursor-pointer bg-amber-500 hover:bg-amber-500/70 transition-all duration-200 active:scale-98 active:translate-y-0.5;
+}
+
+input.cs {
+    @apply p-1 mx-1 mb-1 border rounded placeholder:text-black/60;
+}
+
+a.cs {
+    @apply text-amber-700 hover:text-amber-700/80 transition-all duration-300;
+}
