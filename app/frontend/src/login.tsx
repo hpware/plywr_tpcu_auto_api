@@ -2,8 +2,23 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 export default function LoginPage() {
-  const submitAndGetToken = async (e: FormEvent) => {
-    toast.success("Clicked!");
+  const submitAndGetToken = async (event: FormEvent<HTMLFormElement>) => {
+    const formData = new FormData(event.currentTarget);
+    const username = formData.get("user");
+    const password = formData.get("pwd");
+    const checkCreds = await fetch("/api/checkCreds", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        username,
+        password,
+      }),
+    });
+    if (checkCreds) {
+      toast.success("Correct login info!");
+    }
   };
   return (
     <div className="absolute inset-0 flex justify-center">
@@ -35,17 +50,11 @@ export default function LoginPage() {
               id="pwd"
               placeholder="********"
             />
-            <button className="cs">送出</button>
+            <button className="cs" disabled={false}>
+              送出
+            </button>
             <div className="flex flex-row gap-2 justify-center text-center">
               <span>(非學校提供服務!)</span>
-              <span>|</span>
-              <a
-                href="https://garden.yhw.tw/blog/plywr-tpcu-about"
-                className="cs"
-                target="_blank"
-              >
-                關於此服務
-              </a>
             </div>
           </form>
         </div>
