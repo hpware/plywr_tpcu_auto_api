@@ -1,5 +1,9 @@
 import HomePageHTML from "./frontend/index.html";
 
+const isDev = process.env.NODE_ENV !== "production";
+const frontendPath = isDev
+  ? "./app/frontend/index.html"
+  : "./build/frontend/index.html";
 Bun.serve({
   port: 3005,
   routes: {
@@ -18,4 +22,13 @@ Bun.serve({
     },
     "/*": HomePageHTML,
   },
+  development: isDev
+    ? {
+        hmr: true,
+      }
+    : undefined,
 });
+
+console.log(
+  `Server running on http://localhost:3005 (${isDev ? "development" : "production"})`,
+);

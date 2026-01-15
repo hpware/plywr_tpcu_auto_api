@@ -7,11 +7,9 @@ export default async function loginToAccount(
   await page.goto("https://siw.tpcu.edu.tw/tsint/index.html");
   await page.waitForLoadState("networkidle");
   // Option 1: Get frame by name
-  const frame = page.frame({ name: "Main" }); // Replace with actual frame name
+  const frame = page.frame({ name: "Main" });
   if (frame) {
     await frame.locator('input[name="uid"]').fill(accountUsername);
-
-    // Fill password
     await frame.locator('input[name="pwd"]').fill(accountPassword);
     const captchaText = await frame
       .locator("text=/\\d+\\+\\d+=/")

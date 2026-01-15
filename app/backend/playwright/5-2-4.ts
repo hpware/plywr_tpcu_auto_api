@@ -42,7 +42,6 @@ export default async function Func5_2_4(
     //locator('#Main').contentFrame().locator('#reson_4') // 系科公假
     // select reason 4
     await frame.locator("#reson_4").click();
-    //endDate.split("/")[2] - startDate.split("/")[2]
     const getTotalDays =
       Number(endDate.split("/")[2]) - Number(startDate.split("/")[2]);
   } else if (action === "search") {

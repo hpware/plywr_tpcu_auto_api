@@ -1,8 +1,6 @@
 import { test, expect } from "@playwright/test";
 import type { Page, Frame } from "@playwright/test";
-
-const id = "";
-const passwd = "";
+import { id, passwd } from "./creds";
 
 // 3.1.5
 /**
