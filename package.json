@@ -3,11 +3,14 @@
   "module": "index.ts",
   "type": "module",
   "scripts": {
-    "start": "bun run app/index.ts"
+    "start": "bun run app/index.ts",
+    "plywr:test": "playwright test",
+    "plywr:testui": "playwright test --ui"
   },
   "devDependencies": {
     "@types/bun": "latest",
-    "@types/react-dom": "^19.2.3"
+    "@types/react-dom": "^19.2.3",
+    "@playwright/test": "^1.57.0"
   },
   "peerDependencies": {
     "typescript": "^5"

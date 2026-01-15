@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { RouterProvider } from "@tanstack/react-router";
 import router from "./router";
 
+// @ts-ignore
 const container = document.getElementById("root");
 
 if (!container) {
