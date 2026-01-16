@@ -15,16 +15,33 @@ const item = {
     // end: locator('#Main').contentFrame().locator('tr:nth-child(16) > td:nth-child(10)')
     //locator('#Main').contentFrame().getByText('【')
     // locator('#Main').contentFrame().getByRole('button', { name: '回上一頁' })
-    await frame
-      .waitForSelector("#Main")
+    const currentSchedule = page
+      .locator("#Main")
       .contentFrame()
-      .getByRole("cell")
-      .first();
-    const coursesElements = await frame.locator("table tbody").all();
-    coursesElements.forEach(async (element) => {
-      const courseName = await element.textContent();
-      console.log(courseName);
-    });
+      .getByText(/學生：.*：【.* /);
+    const scheduleFrame = page.locator("#Main").contentFrame();
+
+    // Create flat array of all cell coordinates
+    const cellCoordinates = [2, 3, 4, 5, 6, 8, 10].flatMap((col) =>
+      [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map((row) => ({
+        col,
+        row,
+      })),
+    );
+
+    // Fetch all cells in parallel
+    const scheduleData = await Promise.all(
+      cellCoordinates.map(async ({ col, row }) => {
+        const cell = scheduleFrame.locator(
+          `tr:nth-child(${row}) > td:nth-child(${col})`,
+        );
+        const text = (await cell.textContent()) || "";
+        return { col, row, text };
+      }),
+    );
+
+    console.log(scheduleData);
+    console.log("hi");
   },
 };
 

@@ -1,11 +1,12 @@
 import type { Page, Frame } from "playwright";
 
 interface Course {
-  courseCode: string;
-  courseName: string;
-  instructor: string;
-  time: string[];
-  location: string;
+  name: string | undefined;
+  location: string | undefined;
+  class: string | undefined;
+  teacher: string | undefined;
+  time: "一" | "二" | "三" | "四" | "五" | "六" | "日";
+  period: number;
 }
 
 export default async function Func3_1_5_WithSchedule(
@@ -16,6 +17,7 @@ export default async function Func3_1_5_WithSchedule(
   success: boolean;
   error: any;
   courses?: Course[];
+  data?: string;
 }> {
   try {
     // First do the original 3-1-5 functionality
@@ -28,12 +30,52 @@ export default async function Func3_1_5_WithSchedule(
     await frame.waitForTimeout(2000);
 
     // Scrape the schedule table
-    const courses = await extractCourses(frame);
+    const currentSchedule = page
+      .locator("#Main")
+      .contentFrame()
+      .getByText(/學生：.*：【.* /);
+
+    const scheduleFrame = page.locator("#Main").contentFrame();
+
+    const columns = [2, 3, 4, 5, 6, 8, 10];
+    const dayOfTheWeek = ["一", "二", "三", "四", "五", "六", "日"];
+    const rows = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
+
+    // Flat array with complete metadata
+    const scheduleData: Course[] = await Promise.all(
+      columns.flatMap((col, dayIndex) =>
+        rows.map(async (row, periodIndex) => {
+          const cell = scheduleFrame.locator(
+            `tr:nth-child(${row}) > td:nth-child(${col})`,
+          );
+          const text =
+            (await cell.innerHTML())
+              .replace(/<a.*>.*<\/a>/g, "")
+              .replaceAll("&nbsp;", " ") || "";
+          const splitt = text.split("<br>");
+          return {
+            time: dayOfTheWeek[dayIndex] as
+              | "一"
+              | "二"
+              | "三"
+              | "四"
+              | "五"
+              | "六"
+              | "日",
+            period: periodIndex + 1,
+            name: splitt[0],
+            location: splitt[2],
+            class: splitt[4],
+            teacher: splitt[1],
+          };
+        }),
+      ),
+    );
 
     return {
       success: true,
       error: null,
-      courses: courses,
+      courses: scheduleData,
     };
   } catch (e) {
     return {
@@ -41,81 +83,5 @@ export default async function Func3_1_5_WithSchedule(
       error: e,
       courses: [],
     };
-  }
-}
-
-async function extractCourses(frame: Frame): Promise<Course[]> {
-  try {
-    const courses: Course[] = [];
-    // Use the specific locator pattern you provided: getByRole('cell')
-    const cells = frame.getByRole("cell");
-    const cellCount = await cells.count();
-
-    console.log(`Found ${cellCount} cells to examine`);
-
-    for (let i = 0; i < cellCount; i++) {
-      try {
-        const cell = cells.nth(i);
-        const cellText = await cell.textContent();
-
-        if (!cellText || cellText.trim().length === 0) continue;
-
-        // Check if this cell contains course information
-        // Pattern: "課程名稱 教師姓名 教室"
-        const coursePattern = /^(.+?)\s+([^\s]+)\s+(.+?)$/;
-        const match = cellText.trim().match(coursePattern);
-
-        if (match && /[\u4e00-\u9fff]/.test(cellText)) {
-          // Contains Chinese characters
-          const [, courseNameRaw, instructorRaw, locationRaw] = match;
-
-          if (!courseNameRaw || !instructorRaw || !locationRaw) continue;
-
-          // Clean up course name (remove brackets and restrictions)
-          let cleanCourseName = courseNameRaw.replace(/【[^】]*】/g, "").trim();
-
-          // Extract course code if present (usually in parentheses or at start)
-          let courseCode = "";
-          const codeMatch = cleanCourseName.match(
-            /^([A-Z0-9]+)\s*[-:]?\s*(.+)$/,
-          );
-          if (codeMatch && codeMatch[1] && codeMatch[2]) {
-            courseCode = codeMatch[1];
-            cleanCourseName = codeMatch[2];
-          }
-
-          // Extract time information from nearby cells if available
-          let time: string[] = [];
-          try {
-            // Look for adjacent cells that might contain time information
-            const nextCell = cells.nth(i + 1);
-            const nextCellText = await nextCell.textContent();
-            if (nextCellText && /[一二三四五六日]/.test(nextCellText)) {
-              time.push(nextCellText.trim());
-            }
-          } catch (e) {}
-
-          const course: Course = {
-            courseCode: courseCode || "N/A",
-            courseName: cleanCourseName || courseNameRaw,
-            instructor: instructorRaw.trim(),
-            time: time,
-            location: locationRaw.trim(),
-          };
-
-          courses.push(course);
-          console.log(
-            `Found course: ${course.courseName} (${course.instructor}) at ${course.location}`,
-          );
-        }
-      } catch (cellError) {
-        // Continue to next cell if there's an error
-        continue;
-      }
-    }
-    return courses;
-  } catch (error) {
-    console.error("Error extracting courses:", error);
-    return [];
   }
 }
