@@ -8,7 +8,7 @@ import {
 import NotFound from "./src/notFound";
 import LoginApp from "./src/login";
 import IndexPage from "./src/index";
-import ClassSchedule from "./src/classSchedule";
+import ClassSchedule from "./src/func/classSchedule";
 
 const loginSession = () => {
   const username = localStorage.getItem("username");

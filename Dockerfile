@@ -11,8 +11,8 @@ WORKDIR /app
 
 # Copy built application
 COPY --from=builder /app/dist ./
-COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./package.json
+RUN bun install
 RUN bun x playwright install chromium
 EXPOSE 3005
 

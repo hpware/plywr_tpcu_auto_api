@@ -1,12 +1,14 @@
 import { useRouter } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { useMutation } from "@tanstack/react-query";
 
 export default function LoginPage() {
   const router = useRouter();
   const submitAndGetToken = (event: FormEvent<HTMLFormElement>) => {
     toast.promise(
       async () => {
+        const startTimer = Date.now();
         // @ts-ignore
         const formData = new FormData(event.currentTarget);
         const username = formData.get("user");
@@ -33,11 +35,13 @@ export default function LoginPage() {
         router.navigate({
           to: "/",
         });
-        return response;
+        const endTimer = Date.now();
+        return { ...response, duration: endTimer - startTimer };
       },
       {
         loading: "檢查中...",
-        success: (res) => `登入成功！ 帳號是: ${res.accountId}`,
+        success: (res) =>
+          `登入成功！ 帳號是: ${res.accountId}, 運行了 ${res.duration} 秒`,
         error: (err) => `登入失敗：${err.message}`,
       },
     );
@@ -54,7 +58,9 @@ export default function LoginPage() {
               submitAndGetToken(e);
             }}
           >
-            <label className="text-left ml-5">學號</label>
+            <label className="text-left ml-5 block text-sm text-gray-600 mb-1">
+              學號
+            </label>
             <input
               type="text"
               className="cs"
@@ -63,7 +69,9 @@ export default function LoginPage() {
               id="user"
               placeholder="Ex: 51621201"
             />
-            <label className="text-left ml-5">密碼</label>
+            <label className="text-left ml-5 block text-sm text-gray-600 mb-1">
+              密碼
+            </label>
             <input
               type="password"
               className="cs"
