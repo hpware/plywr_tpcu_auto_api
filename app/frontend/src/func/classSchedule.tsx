@@ -22,13 +22,54 @@ export default function ClassSchedule() {
           console.log(
             `Fetching schedule for year: ${year}, semester: ${semester}`,
           );
+
+          // Get credentials from localStorage
+          const username = localStorage.getItem("username");
+          const password = localStorage.getItem("pwd");
+
+          if (!username || !password) {
+            throw new Error("找不到登入資訊，請重新登入");
+          }
+
+          // Make API call to get class schedule
+          const response = await fetch("/api/getClassSchedule", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              username,
+              password,
+              year,
+              semester,
+            }),
+          });
+
+          const result = (await response.json()) as {
+            success?: boolean;
+            data?: any;
+            message?: string;
+            error?: string;
+            accountId?: string;
+          };
+
+          if (!result.success) {
+            throw new Error(result.message || result.error || "查詢失敗");
+          }
+
+          console.log("Class schedule data:", result.data);
+
+          // TODO: Display the schedule data in the UI
+          // For now, just return success with course count
+          const courseCount = result.data?.courses?.length || 0;
+          return `成功取得 ${courseCount} 門課程資料`;
         } else {
           throw new Error("請輸入完整的學年度（3位數）並選擇學期");
         }
       },
       {
         loading: "查詢中...",
-        success: "查詢成功",
+        success: (message) => message,
         error: (error) => `查詢失敗: ${error.message}`,
       },
     );

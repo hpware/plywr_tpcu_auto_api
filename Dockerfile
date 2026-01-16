@@ -3,6 +3,7 @@ FROM oven/bun:latest AS builder
 WORKDIR /app
 COPY . .
 RUN bun install
+RUN bun x playwright install chromium
 RUN bun run build
 
 # prod
