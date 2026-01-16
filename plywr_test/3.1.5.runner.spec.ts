@@ -11,6 +11,20 @@ const item = {
     await frame.selectOption("#yms", { label: targetSem });
     await frame.getByRole("button", { name: "確定送出" }).click();
     await frame.waitForLoadState("networkidle");
+    // start: locator('#Main').contentFrame().getByRole('cell').first()
+    // end: locator('#Main').contentFrame().locator('tr:nth-child(16) > td:nth-child(10)')
+    //locator('#Main').contentFrame().getByText('【')
+    // locator('#Main').contentFrame().getByRole('button', { name: '回上一頁' })
+    await frame
+      .waitForSelector("#Main")
+      .contentFrame()
+      .getByRole("cell")
+      .first();
+    const coursesElements = await frame.locator("table tbody").all();
+    coursesElements.forEach(async (element) => {
+      const courseName = await element.textContent();
+      console.log(courseName);
+    });
   },
 };
 
