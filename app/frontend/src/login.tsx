@@ -1,24 +1,46 @@
+import { useRouter } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 export default function LoginPage() {
-  const submitAndGetToken = async (event: FormEvent<HTMLFormElement>) => {
-    const formData = new FormData(event.currentTarget);
-    const username = formData.get("user");
-    const password = formData.get("pwd");
-    const checkCreds = await fetch("/api/checkCreds", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
+  const router = useRouter();
+  const submitAndGetToken = (event: FormEvent<HTMLFormElement>) => {
+    toast.promise(
+      async () => {
+        // @ts-ignore
+        const formData = new FormData(event.currentTarget);
+        const username = formData.get("user");
+        const password = formData.get("pwd");
+        const checkCreds = await fetch("/api/checkCreds", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            username,
+            password,
+          }),
+        });
+
+        const response = (await checkCreds.json()) as {
+          success?: boolean;
+          message?: string;
+          accountId?: string;
+          error?: string;
+        };
+        localStorage.setItem("username", String(username!));
+        localStorage.setItem("pwd", String(password!));
+        router.navigate({
+          to: "/",
+        });
+        return response;
       },
-      body: JSON.stringify({
-        username,
-        password,
-      }),
-    });
-    if (checkCreds) {
-      toast.success("Correct login info!");
-    }
+      {
+        loading: "檢查中...",
+        success: (res) => `登入成功！ 帳號是: ${res.accountId}`,
+        error: (err) => `登入失敗：${err.message}`,
+      },
+    );
   };
   return (
     <div className="absolute inset-0 flex justify-center">
