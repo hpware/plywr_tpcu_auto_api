@@ -2,6 +2,7 @@ import { useState } from "react";
 import TopBar from "../../components/TopBar";
 import { toast } from "sonner";
 import { useMutation } from "@tanstack/react-query";
+import { i } from "../../../../playwright-report/trace/assets/defaultSettingsView-BEpdCv1S";
 
 interface Course {
   name: string | undefined;
@@ -87,7 +88,7 @@ export default function ClassSchedule() {
   };
 
   return (
-    <div>
+    <div className="classSchedule">
       <TopBar />
       <div className="pt-4 pl-4 space-y-4">
         <div>
@@ -130,9 +131,79 @@ export default function ClassSchedule() {
           </div>
         </div>
         <div>
-          <table>
-            
-          </table>
+          {classSchedule.length > 0 && (
+            <div className="overflow-x-auto">
+              <table className="text-xs border-collapse border border-gray-300 mx-1">
+                <thead>
+                  <tr className="bg-amber-700 text-white">
+                    <th className=""></th>
+                    <th className="sidebarSchedule">一</th>
+                    <th className="sidebarSchedule">二</th>
+                    <th className="sidebarSchedule">三</th>
+                    <th className="sidebarSchedule">四</th>
+                    <th className="sidebarSchedule">五</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Array.from({ length: 9 }, (_, periodIndex) => {
+                    const period = periodIndex + 1;
+                    const days = ["一", "二", "三", "四", "五"] as const;
+
+                    //if ()
+
+                    return (
+                      <tr key={period} className="hover:bg-gray-50">
+                        <td className="border border-amber-800 px-2 py-1 text-center font-bold bg-amber-300">
+                          {period}
+                        </td>
+                        {days.map((day) => {
+                          const course = classSchedule.find(
+                            (c) => c.time === day && c.period === period,
+                          );
+
+                          return (
+                            <td
+                              key={`${day}-${period}`}
+                              className={`border border-amber-800 px-1 py-1 ${
+                                course?.name ? "bg-amber-100" : ""
+                              }`}
+                            >
+                              {course?.name ? (
+                                <div className="text-lg">
+                                  <div className=" text-black mb-0.5">
+                                    {course.name}
+                                  </div>
+                                  {course.teacher && (
+                                    <div className="text-gray-600">
+                                      {course.teacher}
+                                    </div>
+                                  )}
+                                  {course.location && (
+                                    <div className="text-gray-500">
+                                      {course.location}
+                                    </div>
+                                  )}
+                                </div>
+                              ) : (
+                                <div className="text-gray-300 text-center">
+                                  -
+                                </div>
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+
+              <div className="mt-4 text-sm text-gray-600">
+                共 {classSchedule.filter((c) => c.name && c.name.trim()).length}{" "}
+                門課程
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
