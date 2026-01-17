@@ -37,7 +37,7 @@ const backendBuild = await Bun.build({
   outdir: "./dist",
   target: "bun",
   minify: true,
-  sourcemap: "none",
+  sourcemap: "external",
   external: ["playwright"],
 });
 
