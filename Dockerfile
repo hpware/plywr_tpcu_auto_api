@@ -52,5 +52,4 @@ RUN bun x playwright install chromium
 
 EXPOSE 3005
 
-# Adjust this path based on your build output
 CMD ["bun", "run", "index.js"]
