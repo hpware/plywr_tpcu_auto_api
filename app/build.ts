@@ -38,6 +38,7 @@ const backendBuild = await Bun.build({
   target: "bun",
   minify: true,
   sourcemap: "none",
+  external: ["playwright"],
 });
 
 if (!backendBuild.success) {
