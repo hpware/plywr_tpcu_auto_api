@@ -43,7 +43,7 @@ RUN apt-get update && apt-get install -y \
     libgbm1 libpango-1.0-0 libcairo2 libasound2 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY --from=builder /app/dist ./
+COPY --from=builder /app/dist .
 COPY --from=builder /app/package.json ./package.json
 
 # Install only production deps and the browser
@@ -53,4 +53,4 @@ RUN bun x playwright install chromium
 EXPOSE 3005
 
 # Adjust this path based on your build output
-CMD ["bun", "run", "dist/index.js"]
+CMD ["bun", "run", "index.js"]
