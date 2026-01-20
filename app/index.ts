@@ -1,11 +1,17 @@
-import HomePageHTML from "./frontend/index.html";
 import checkLoginCredentials from "./backend/plywr_runner";
 import getClassScheduleRunner from "./backend/class_schedule_runner";
 
 const isDev = process.env.NODE_ENV !== "production";
-const frontendPath = isDev
-  ? "./app/frontend/index.html"
-  : "./build/frontend/index.html";
+
+// In production, serve pre-built static files
+// In development, use HTML import for HMR
+const serveStatic = async (path: string) => {
+  const file = Bun.file(path);
+  if (await file.exists()) {
+    return new Response(file);
+  }
+  return new Response("Not Found", { status: 404 });
+};
 
 Bun.serve({
   port: 3005,
@@ -183,13 +189,29 @@ Bun.serve({
       Response.json({
         message: "404 Not Found",
       }),
-    "/*": HomePageHTML,
   },
-  development: isDev
-    ? {
-        hmr: true,
+  async fetch(req) {
+    const url = new URL(req.url);
+    const path = url.pathname;
+
+    // Serve static frontend files
+    const basePath = isDev ? "./app/frontend" : "./frontend";
+
+    if (path === "/" || path === "/index.html") {
+      return serveStatic(`${basePath}/index.html`);
+    }
+
+    // Serve JS/CSS chunks
+    if (path.endsWith(".js") || path.endsWith(".css")) {
+      const file = Bun.file(`${basePath}${path}`);
+      if (await file.exists()) {
+        return new Response(file);
       }
-    : undefined,
+    }
+
+    // Fallback to index.html for SPA routing
+    return serveStatic(`${basePath}/index.html`);
+  },
 });
 
 console.log(

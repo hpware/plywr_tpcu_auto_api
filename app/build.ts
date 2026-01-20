@@ -39,11 +39,7 @@ const backendBuild = await Bun.build({
   minify: true,
   sourcemap: "none",
   external: ["playwright"],
-  naming: {
-    entry: "[name].[ext]",
-    chunk: "[name]-[hash].[ext]",
-    asset: "[name]-[hash].[ext]",
-  },
+  naming: "[name].[ext]",
 });
 
 //
